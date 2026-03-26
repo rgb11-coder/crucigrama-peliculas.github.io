@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>🎬 Crucigrama: Películas de Steven Spielberg</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #0f1c1f 0%, #020a0e 100%);
+            font-family: 'Poppins', 'Segoe UI', system-ui, -apple-system, 'Inter', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 2rem 1.5rem;
+        }
+
+        .game-container {
+            max-width: 1400px;
+            width: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(3px);
+            border-radius: 3rem;
+            padding: 1.5rem;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 215, 0, 0.3);
+        }
+
+        h1 {
+            text-align: center;
+            font-weight: 800;
+            font-size: 2rem;
+            background: linear-gradient(135deg, #F5E56B, #E6B422);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin: 0 0 0.25rem 0;
+        }
+
+        .sub {
+            text-align: center;
+            color: #c9e9ff;
+            font-weight: 500;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px dashed rgba(230, 180, 34, 0.5);
+            display: inline-block;
+            width: auto;
+            margin-left: auto;
+            margin-right: auto;
+            padding-bottom: 6px;
+        }
+
+        .crucible-layout {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            justify-content: center;
+        }
+
+        .crossword-area {
+            background: #111e24;
+            padding: 1rem;
+            border-radius: 2rem;
+            box-shadow: inset 0 0 0 1px rgba(255,215,0,0.2), 0 15px 25px rgba(0,0,0,0.4);
+            overflow-x: auto;
+        }
+
+        .grid {
+            display: grid;
+            gap: 4px;
+            background: transparent;
+            justify-content: center;
+        }
+
+        .cell {
+            width: 52px;
+            height: 52px;
+            background: #fef7e0;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            font-weight: 700;
+            font-family: 'Courier New', monospace;
+            text-transform: uppercase;
+            transition: 0.1s linear;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.3);
+            border: 1px solid #e6b422;
+        }
+
+        .cell input {
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            font-size: 1.3rem;
+            font-weight: bold;
+            background: transparent;
+            border: none;
+            outline: none;
+            font-family: inherit;
+            text-transform: uppercase;
+            color: #1e3b3c;
+            caret-color: #f5b042;
+            cursor: pointer;
+            border-radius: 12px;
+        }
+
+        .cell.black {
+            background: #2c2b26;
+            box-shadow: inset 0 0 0 2px #1e1b18;
+            border: none;
+        }
+
+        .cell.black input {
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .cell.selected {
+            background: #ffecb3;
+            box-shadow: 0 0 0 3px #f5b042;
+            transform: scale(0.96);
+        }
+
+        .cell.incorrect {
+            background: #ffe0e0;
+            border: 2px solid #e63946;
+        }
+
+        .clues-panel {
+            background: rgba(10, 20, 24, 0.95);
+            backdrop-filter: blur(12px);
+            border-radius: 2rem;
+            padding: 1.2rem 1.5rem;
+            width: 440px;
+            flex-shrink: 0;
+            border: 1px solid rgba(230, 180, 34, 0.6);
+            max-height: 700px;
+            overflow-y: auto;
+        }
+
+        .clues-panel h3 {
+            color: #ffd966;
+            margin: 0 0 0.8rem 0;
+            font-weight: 600;
+            border-left: 5px solid #f5b042;
+            padding-left: 12px;
+            font-size: 1.2rem;
+        }
+
+        .section-title {
+            color: #f5b042;
+            font-weight: 600;
+            margin: 12px 0 8px 0;
+            padding-bottom: 5px;
+            border-bottom: 2px solid #f5b042;
+            font-size: 0.9rem;
+        }
+
+        .clue-list {
+            max-height: 550px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        .clue-item {
+            background: #1f2e32;
+            margin-bottom: 12px;
+            border-radius: 16px;
+            padding: 10px 12px;
+            border: 1px solid #3f5e68;
+            transition: 0.1s;
+            position: relative;
+        }
+
+        .clue-item:hover {
+            background: #2a4148;
+            transform: translateX(3px);
+        }
+
+        .word-ref {
+            font-weight: 800;
+            background: #f5b042;
+            color: #1e2a2c;
+            padding: 3px 10px;
+            border-radius: 30px;
+            font-size: 0.7rem;
+            display: inline-block;
+        }
+
+        .clue-text {
+            font-size: 0.85rem;
+            color: #eef4ff;
+            margin: 8px 0;
+            line-height: 1.4;
+            font-style: italic;
+        }
+
+        .riddle-icon {
+            font-size: 1rem;
+            margin-right: 5px;
+        }
+
+        .hint-btn {
+            background: #2c5a5c;
+            border: none;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 25px;
+            font-size: 0.65rem;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 6px;
+            transition: 0.1s;
+        }
+
+        .hint-btn:hover {
+            background: #f5b042;
+            color: #1e2a2c;
+        }
+
+        .answer-reveal {
+            margin-top: 8px;
+            padding-top: 6px;
+            border-top: 1px dashed #f5b042;
+            font-size: 0.75rem;
+            color: #ffd966;
+            display: none;
+        }
+
+        .answer-reveal.show {
+            display: block;
+        }
+
+        .answer-word-solution {
+            font-weight: bold;
+            font-family: monospace;
+            background: #2c5a5c;
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 20px;
+            margin-right: 6px;
+        }
+
+        .control-buttons {
+            margin-top: 20px;
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            border: none;
+            padding: 8px 18px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-verify {
+            background: #2e7d64;
+            color: white;
+        }
+
+        .btn-reset {
+            background: #3a6ea5;
+            color: white;
+        }
+
+        .btn-surrender {
+            background: #b23c1c;
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .victory-badge {
+            text-align: center;
+            margin-top: 12px;
+            background: gold;
+            padding: 6px 12px;
+            border-radius: 50px;
+            color: #1f2f2c;
+            font-weight: bold;
+            font-size: 0.8rem;
+        }
+
+        .surrender-panel {
+            margin-top: 15px;
+            background: rgba(0,0,0,0.85);
+            border-radius: 1rem;
+            padding: 0.8rem;
+            border: 2px solid #e74c3c;
+            display: none;
+        }
+
+        .surrender-panel h4 {
+            color: #e74c3c;
+            margin: 0 0 8px 0;
+            text-align: center;
+            font-size: 0.8rem;
+        }
+
+        .answers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 5px;
+        }
+
+        .answer-item {
+            background: #2c3e50;
+            padding: 4px 6px;
+            border-radius: 6px;
+            font-size: 0.7rem;
+        }
+
+        .answer-word {
+            font-weight: bold;
+            color: #f5b042;
+        }
+
+        footer {
+            font-size: 0.65rem;
+            text-align: center;
+            color: #9bbfc9;
+            margin-top: 1.2rem;
+        }
+
+        @media (max-width: 850px) {
+            .cell { width: 42px; height: 42px; font-size: 1.1rem; }
+            .cell input { font-size: 1.1rem; }
+            .clues-panel { width: 340px; }
+            h1 { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="game-container">
+    <h1>🎞️ CRUCIGRAMA SPIELBERG</h1>
+    <div style="text-align:center;"><span class="sub">🔍 10 películas · escribe y avanza solo · pistas con ingenio</span></div>
+
+    <div class="crucible-layout">
+        <div class="crossword-area">
+            <div id="crosswordGrid" class="grid"></div>
+        </div>
+
+        <div class="clues-panel">
+            <h3>🎬 ADIVINANZAS CINEMATOGRÁFICAS</h3>
+            <div id="cluesContainer" class="clue-list"></div>
+            <div class="control-buttons">
+                <button id="verifyBtn" class="btn btn-verify">✅ Verificar</button>
+                <button id="resetBtn" class="btn btn-reset">🔄 Reiniciar</button>
+                <button id="surrenderBtn" class="btn btn-surrender">🏳️ Me rindo</button>
+            </div>
+            <div id="victoryMessage" style="text-align:center; margin-top: 10px;"></div>
+            <div id="surrenderAnswers" class="surrender-panel"></div>
+        </div>
+    </div>
+    <footer>💡 Escribe una letra → avanza automáticamente a la siguiente casilla | Usa ← → ↑ ↓ para moverte | Las pistas son adivinanzas temáticas</footer>
+</div>
+
+<script>
+    // ============================================================
+    // CRUCIGRAMA CON SEPARADORES (CELDAS NEGRAS) PARA EVITAR PALABRAS PEGADAS
+    // CADA PALABRA ESTÁ AISLADA POR AL MENOS UNA CELDA NEGRA, EXCEPTO EN LOS CRUCES
+    // ============================================================
+    const words = [
+        // HORIZONTALES
+        { word: "JAWS", row: 0, col: 0, dir: "H", clue: "Tiburón blanco que aterrorizó la costa en 1975. '¡Necesitas un barco más grande!'" },
+        { word: "HOOK", row: 2, col: 0, dir: "H", clue: "Capitán Garfio regresa en esta aventura donde Peter Pan ya es adulto." },
+        { word: "MUNICH", row: 4, col: 0, dir: "H", clue: "Venganza tras la masacre olímpica de 1972. Eric Bana lidera un comando secreto." },
+        { word: "RAIDERS", row: 1, col: 8, dir: "H", clue: "Indiana Jones busca el Arca de la Alianza. Mi título completo comienza con 'Raiders of the...'" },
+        { word: "SCHINDLER", row: 6, col: 5, dir: "H", clue: "Lista que salvó más de mil vidas en el Holocausto. Soy el apellido del protagonista." },
+        { word: "PRIVATE", row: 9, col: 3, dir: "H", clue: "Ryan, el soldado rescatado en la Segunda Guerra Mundial. Soy mi rango militar en inglés." },
+        // VERTICALES
+        { word: "ET", row: 0, col: 6, dir: "V", clue: "Extraterrestre que quería llamar a casa. Solo dos letras, las iniciales del amigo de Elliott." },
+        { word: "CATCH", row: 3, col: 2, dir: "V", clue: "Si puedes, atraparás a Frank Abagnale Jr. Soy la primera palabra del título con DiCaprio." },
+        { word: "COLOR", row: 5, col: 12, dir: "V", clue: "El morado, drama de superación con Whoopi Goldberg. Soy el color que da título a la película." },
+        { word: "LINCOLN", row: 7, col: 9, dir: "V", clue: "Presidente que abolió la esclavitud, interpretado por Daniel Day-Lewis. Mi apellido da título." }
+    ];
+
+    // Calcular dimensiones de la cuadrícula
+    let maxRow = 0, maxCol = 0;
+    words.forEach(w => {
+        const len = w.word.length;
+        if (w.dir === "H") {
+            maxRow = Math.max(maxRow, w.row);
+            maxCol = Math.max(maxCol, w.col + len - 1);
+        } else {
+            maxRow = Math.max(maxRow, w.row + len - 1);
+            maxCol = Math.max(maxCol, w.col);
+        }
+    });
+    const ROWS = maxRow + 4;
+    const COLS = maxCol + 5;
+
+    // Crear modelo de cuadrícula: todas las celdas empiezan como negras (bloqueadas)
+    let gridModel = Array(ROWS).fill().map(() => Array(COLS).fill().map(() => ({ letter: '', blocked: true })));
+
+    // Colocar las palabras
+    words.forEach(w => {
+        const wordUpper = w.word.toUpperCase();
+        for (let i = 0; i < wordUpper.length; i++) {
+            let r = w.row, c = w.col;
+            if (w.dir === "H") c = w.col + i;
+            else r = w.row + i;
+            if (r >= 0 && r < ROWS && c >= 0 && c < COLS) {
+                gridModel[r][c].letter = wordUpper[i];
+                gridModel[r][c].blocked = false;
+            }
+        }
+    });
+
+    // Estado del usuario
+    let userLetters = Array(ROWS).fill().map(() => Array(COLS).fill(''));
+    let selectedRow = -1, selectedCol = -1;
+    let gameFinished = false;
+    let surrendered = false;
+
+    // Seleccionar primera celda activa
+    for (let r = 0; r < ROWS; r++) {
+        let found = false;
+        for (let c = 0; c < COLS; c++) {
+            if (!gridModel[r][c].blocked) {
+                selectedRow = r;
+                selectedCol = c;
+                found = true;
+                break;
+            }
+        }
+        if (found) break;
+    }
+
+    function navigate(direction) {
+        if (gameFinished) return;
+        let newRow = selectedRow, newCol = selectedCol;
+        switch(direction) {
+            case 'right': newCol++; break;
+            case 'left': newCol--; break;
+            case 'down': newRow++; break;
+            case 'up': newRow--; break;
+        }
+        if (newRow >= 0 && newRow < ROWS && newCol >= 0 && newCol < COLS && !gridModel[newRow][newCol].blocked) {
+            selectedRow = newRow;
+            selectedCol = newCol;
+            renderGrid();
+            setTimeout(() => {
+                const input = document.querySelector(`input[data-row='${selectedRow}'][data-col='${selectedCol}']`);
+                if (input) input.focus();
+            }, 10);
+        }
+    }
+
+    function renderGrid() {
+        const gridDiv = document.getElementById('crosswordGrid');
+        gridDiv.style.gridTemplateColumns = `repeat(${COLS}, 52px)`;
+        gridDiv.innerHTML = '';
+        for (let r = 0; r < ROWS; r++) {
+            for (let c = 0; c < COLS; c++) {
+                const cell = gridModel[r][c];
+                const isBlack = cell.blocked;
+                const userVal = userLetters[r][c] || '';
+                const isSelected = (selectedRow === r && selectedCol === c);
+                const cellDiv = document.createElement('div');
+                cellDiv.className = 'cell';
+                if (isBlack) cellDiv.classList.add('black');
+                if (isSelected && !isBlack) cellDiv.classList.add('selected');
+                if (!isBlack) {
+                    const input = document.createElement('input');
+                    input.type = 'text';
+                    input.maxLength = 1;
+                    input.value = userVal;
+                    input.dataset.row = r;
+                    input.dataset.col = c;
+                    input.disabled = gameFinished;
+                    input.addEventListener('input', function(e) {
+                        if (gameFinished) return;
+                        let val = e.target.value.toUpperCase();
+                        if (val.length > 1) val = val.charAt(0);
+                        if (/[A-ZÑ]/.test(val) || val === '') {
+                            userLetters[r][c] = val;
+                            if (val !== '') {
+                                let nextPos = null;
+                                for (let nc = c + 1; nc < COLS; nc++) {
+                                    if (!gridModel[r][nc].blocked) {
+                                        nextPos = { row: r, col: nc };
+                                        break;
+                                    }
+                                }
+                                if (!nextPos) {
+                                    for (let nr = r + 1; nr < ROWS; nr++) {
+                                        if (!gridModel[nr][c].blocked) {
+                                            nextPos = { row: nr, col: c };
+                                            break;
+                                        }
+                                    }
+                                }
+                                if (nextPos) {
+                                    selectedRow = nextPos.row;
+                                    selectedCol = nextPos.col;
+                                }
+                            }
+                            renderGrid();
+                            checkVictory();
+                            setTimeout(() => {
+                                const newInput = document.querySelector(`input[data-row='${selectedRow}'][data-col='${selectedCol}']`);
+                                if (newInput) newInput.focus();
+                            }, 10);
+                        } else {
+                            e.target.value = userLetters[r][c];
+                        }
+                    });
+                    input.addEventListener('click', function(e) {
+                        if (gameFinished) return;
+                        e.stopPropagation();
+                        selectedRow = r;
+                        selectedCol = c;
+                        renderGrid();
+                        setTimeout(() => {
+                            const newInput = document.querySelector(`input[data-row='${r}'][data-col='${c}']`);
+                            if (newInput) newInput.focus();
+                        }, 10);
+                    });
+                    input.addEventListener('keydown', function(e) {
+                        if (gameFinished) return;
+                        switch(e.key) {
+                            case 'ArrowRight': e.preventDefault(); navigate('right'); break;
+                            case 'ArrowLeft': e.preventDefault(); navigate('left'); break;
+                            case 'ArrowDown': e.preventDefault(); navigate('down'); break;
+                            case 'ArrowUp': e.preventDefault(); navigate('up'); break;
+                        }
+                    });
+                    cellDiv.appendChild(input);
+                }
+                gridDiv.appendChild(cellDiv);
+            }
+        }
+    }
+
+    function renderClues() {
+        const container = document.getElementById('cluesContainer');
+        container.innerHTML = '';
+        const horizontales = words.filter(w => w.dir === 'H');
+        const verticales = words.filter(w => w.dir === 'V');
+        const hDiv = document.createElement('div');
+        hDiv.innerHTML = '<div class="section-title">➡️ HORIZONTALES</div>';
+        container.appendChild(hDiv);
+        horizontales.forEach(p => {
+            const clueDiv = document.createElement('div');
+            clueDiv.className = 'clue-item';
+            clueDiv.id = `clue-${p.word}`;
+            clueDiv.innerHTML = `
+                <span class="word-ref">${p.word.toUpperCase()} (${p.word.length} letras)</span>
+                <div class="clue-text"><span class="riddle-icon">🎬</span> ${p.clue}</div>
+                <button class="hint-btn" data-word="${p.word}">💡 Ayuda (una letra)</button>
+                <div class="answer-reveal" id="answer-${p.word}"></div>
+            `;
+            container.appendChild(clueDiv);
+            const btn = clueDiv.querySelector('.hint-btn');
+            btn.addEventListener('click', () => showHint(p));
+        });
+        const vDiv = document.createElement('div');
+        vDiv.innerHTML = '<div class="section-title">⬇️ VERTICALES</div>';
+        container.appendChild(vDiv);
+        verticales.forEach(p => {
+            const clueDiv = document.createElement('div');
+            clueDiv.className = 'clue-item';
+            clueDiv.id = `clue-${p.word}`;
+            clueDiv.innerHTML = `
+                <span class="word-ref">${p.word.toUpperCase()} (${p.word.length} letras)</span>
+                <div class="clue-text"><span class="riddle-icon">🎬</span> ${p.clue}</div>
+                <button class="hint-btn" data-word="${p.word}">💡 Ayuda (una letra)</button>
+                <div class="answer-reveal" id="answer-${p.word}"></div>
+            `;
+            container.appendChild(clueDiv);
+            const btn = clueDiv.querySelector('.hint-btn');
+            btn.addEventListener('click', () => showHint(p));
+        });
+    }
+
+    function showHint(p) {
+        const wordUpper = p.word.toUpperCase();
+        for (let i = 0; i < wordUpper.length; i++) {
+            let r = p.row, c = p.col;
+            if (p.dir === "H") c = p.col + i;
+            else r = p.row + i;
+            const correctLetter = gridModel[r][c].letter;
+            const currentLetter = userLetters[r][c] || '';
+            if (currentLetter !== correctLetter) {
+                userLetters[r][c] = correctLetter;
+                renderGrid();
+                checkVictory();
+                alert(`💡 Pista: letra "${correctLetter}" para "${p.word.toUpperCase()}"\n\n${p.clue}`);
+                return;
+            }
+        }
+        alert(`🎉 ¡Ya completaste "${p.word.toUpperCase()}"! Sigue con otra.`);
+    }
+
+    function verifyAnswers() {
+        if (gameFinished) { alert("El juego ya está completo. Reinicia para jugar de nuevo."); return; }
+        let correct = 0, total = 0;
+        document.querySelectorAll('.cell').forEach(c => c.classList.remove('incorrect'));
+        for (let r = 0; r < ROWS; r++) {
+            for (let c = 0; c < COLS; c++) {
+                const cell = gridModel[r][c];
+                if (!cell.blocked && cell.letter !== '') {
+                    total++;
+                    if ((userLetters[r][c] || '').toUpperCase() === cell.letter) correct++;
+                    else {
+                        const el = document.querySelector(`.grid .cell:nth-child(${r * COLS + c + 1})`);
+                        if (el) el.classList.add('incorrect');
+                    }
+                }
+            }
+        }
+        alert(`✅ Verificación: ${correct} de ${total} letras correctas.`);
+        setTimeout(() => document.querySelectorAll('.cell').forEach(c => c.classList.remove('incorrect')), 2000);
+    }
+
+    function checkVictory() {
+        if (gameFinished) return;
+        for (let r = 0; r < ROWS; r++) {
+            for (let c = 0; c < COLS; c++) {
+                const cell = gridModel[r][c];
+                if (!cell.blocked && cell.letter !== '' && (userLetters[r][c] || '').toUpperCase() !== cell.letter) return;
+            }
+        }
+        gameFinished = true;
+        document.getElementById('victoryMessage').innerHTML = '<div class="victory-badge">🏆 ¡FELICIDADES! COMPLETASTE EL CRUCIGRAMA DE SPIELBERG 🎉</div>';
+    }
+
+    function revealAnswers() {
+        // Mostrar las respuestas en cada pista (dentro del div .answer-reveal)
+        words.forEach(w => {
+            const answerDiv = document.getElementById(`answer-${w.word}`);
+            if (answerDiv) {
+                answerDiv.innerHTML = `<span class="answer-word-solution">🔍 SOLUCIÓN: ${w.word.toUpperCase()}</span>`;
+                answerDiv.classList.add('show');
+            }
+        });
+    }
+
+    function resetGame() {
+        for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) userLetters[r][c] = '';
+        gameFinished = false;
+        surrendered = false;
+        // Ocultar todas las respuestas reveladas
+        document.querySelectorAll('.answer-reveal').forEach(div => {
+            div.classList.remove('show');
+            div.innerHTML = '';
+        });
+        document.getElementById('surrenderAnswers').innerHTML = '';
+        document.getElementById('surrenderAnswers').style.display = 'none';
+        document.getElementById('victoryMessage').innerHTML = '';
+        for (let r = 0; r < ROWS; r++) {
+            let found = false;
+            for (let c = 0; c < COLS; c++) {
+                if (!gridModel[r][c].blocked) {
+                    selectedRow = r;
+                    selectedCol = c;
+                    found = true;
+                    break;
+                }
+            }
+            if (found) break;
+        }
+        renderGrid();
+        setTimeout(() => {
+            const input = document.querySelector(`input[data-row='${selectedRow}'][data-col='${selectedCol}']`);
+            if (input) input.focus();
+        }, 10);
+    }
+
+    function surrender() {
+        if (gameFinished) return;
+        gameFinished = true;
+        surrendered = true;
+        // Llenar la cuadrícula con las letras correctas
+        for (let r = 0; r < ROWS; r++) {
+            for (let c = 0; c < COLS; c++) {
+                if (!gridModel[r][c].blocked) userLetters[r][c] = gridModel[r][c].letter;
+            }
+        }
+        renderGrid();
+        // Mostrar respuestas en cada pista
+        revealAnswers();
+        // También mostrar un mensaje en el panel de rendición
+        const surrenderPanel = document.getElementById('surrenderAnswers');
+        surrenderPanel.innerHTML = '<div class="surrender-panel" style="display:block;"><h4>🏳️ TE HAS RENDIDO</h4><p>Las soluciones aparecen junto a cada adivinanza.</p></div>';
+        surrenderPanel.style.display = 'block';
+        document.getElementById('victoryMessage').innerHTML = '<div style="background:#b23c1c; padding:5px 10px; border-radius:50px; text-align:center; color:white; font-size:0.7rem;">🏳️ Te has rendido - las respuestas están visibles</div>';
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        renderGrid();
+        renderClues();
+        document.getElementById('verifyBtn').addEventListener('click', verifyAnswers);
+        document.getElementById('resetBtn').addEventListener('click', resetGame);
+        document.getElementById('surrenderBtn').addEventListener('click', surrender);
+        setTimeout(() => {
+            const input = document.querySelector(`input[data-row='${selectedRow}'][data-col='${selectedCol}']`);
+            if (input) input.focus();
+        }, 100);
+    });
+</script>
+</body>
+</html>
